@@ -1,0 +1,57 @@
+# Where each agent loads user-level skills from, and how to tell it is installed.
+# Columns (TAB-separated): id, skills dir, detect paths (any exists = installed, "|"-separated), display name
+# Placeholders: ~ = $HOME, $XDG = ${XDG_CONFIG_HOME:-~/.config}, $CLAUDE = ${CLAUDE_CONFIG_DIR:-~/.claude}, $CODEX = ${CODEX_HOME:-~/.codex}
+# Several agents share ~/.agents/skills: it is linked once.
+# Source: cross-checked with vercel-labs/skills. Add an agent = add a line (PRs welcome).
+claude-code	$CLAUDE/skills	$CLAUDE	Claude Code
+codex	~/.agents/skills	$CODEX|/etc/codex	Codex
+cursor	~/.cursor/skills	~/.cursor	Cursor
+gemini-cli	~/.gemini/skills	~/.gemini	Gemini CLI
+github-copilot	~/.copilot/skills	~/.copilot	GitHub Copilot
+opencode	$XDG/opencode/skills	$XDG/opencode	OpenCode
+amp	$XDG/agents/skills	$XDG/amp	Amp
+windsurf	~/.codeium/windsurf/skills	~/.codeium/windsurf	Windsurf
+cline	~/.agents/skills	~/.cline	Cline
+roo	~/.roo/skills	~/.roo	Roo Code
+kilo	~/.kilo/skills	~/.kilo|~/.kilocode	Kilo Code
+droid	~/.factory/skills	~/.factory	Droid (Factory)
+goose	$XDG/goose/skills	$XDG/goose	Goose
+pi	~/.agents/skills	~/.pi/agent	Pi
+warp	~/.agents/skills	~/.warp	Warp
+zed	~/.agents/skills	$XDG/zed|~/Library/Application Support/Zed	Zed
+kiro-cli	~/.kiro/skills	~/.kiro	Kiro CLI
+junie	~/.junie/skills	~/.junie	Junie
+augment	~/.augment/skills	~/.augment	Augment
+continue	~/.continue/skills	~/.continue	Continue
+trae	~/.trae/skills	~/.trae	Trae
+trae-cn	~/.trae-cn/skills	~/.trae-cn	Trae CN
+qwen-code	~/.qwen/skills	~/.qwen	Qwen Code
+kimi-code-cli	~/.agents/skills	~/.kimi-code|~/.kimi	Kimi Code CLI
+antigravity	~/.gemini/antigravity/skills	~/.gemini/antigravity	Antigravity
+crush	$XDG/crush/skills	$XDG/crush	Crush
+openhands	~/.openhands/skills	~/.openhands	OpenHands
+devin	$XDG/devin/skills	$XDG/devin	Devin for Terminal
+grok	~/.grok/skills	~/.grok	Grok Build
+hermes-agent	~/.hermes/skills	~/.hermes	Hermes Agent
+mistral-vibe	~/.vibe/skills	~/.vibe	Mistral Vibe
+qoder	~/.qoder/skills	~/.qoder	Qoder
+lingma	~/.lingma/skills	~/.lingma	Lingma
+codebuddy	~/.codebuddy/skills	~/.codebuddy	CodeBuddy
+command-code	~/.commandcode/skills	~/.commandcode	Command Code
+cortex	~/.snowflake/cortex/skills	~/.snowflake/cortex	Cortex Code
+tabnine-cli	~/.tabnine/agent/skills	~/.tabnine	Tabnine CLI
+rovodev	~/.rovodev/skills	~/.rovodev	Rovo Dev
+iflow-cli	~/.iflow/skills	~/.iflow	iFlow CLI
+firebender	~/.firebender/skills	~/.firebender	Firebender
+forgecode	~/.forge/skills	~/.forge	ForgeCode
+aider-desk	~/.aider-desk/skills	~/.aider-desk	AiderDesk
+bob	~/.bob/skills	~/.bob	IBM Bob
+deepagents	~/.deepagents/agent/skills	~/.deepagents	Deep Agents
+dexto	~/.agents/skills	~/.dexto	Dexto
+fx	~/.agents/skills	~/.fx	fx
+kode	~/.kode/skills	~/.kode	Kode
+mux	~/.mux/skills	~/.mux	Mux
+ona	~/.ona/skills	~/.ona	Ona
+zencoder	~/.zencoder/skills	~/.zencoder	Zencoder
+neovate	~/.neovate/skills	~/.neovate	Neovate
+pochi	~/.pochi/skills	~/.pochi	Pochi
