@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: shellcheck
         if: runner.os == 'Linux'
-        run: shellcheck -S warning bin/agent-skills install.sh test/run.sh
+        run: shellcheck -S warning bin/skillnest install.sh test/run.sh
       - name: agents.tsv has 4 columns
         run: "! grep -v '^#' agents.tsv | awk -F'\\t' 'NF && NF!=4' | grep ."
       - name: tests

@@ -1,11 +1,11 @@
-# agent-skills
+# skillnest
 
-**Your skills, in your own git repo, linked into every coding agent you use.**
+**One nest for all your agent skills — kept in your own git repo, shared to every machine and every coding agent.**
 
-You collect [skills](https://agentskills.io) — `SKILL.md` folders — for Claude Code, Codex, Cursor, Gemini CLI and friends. Then you get a second laptop, or start using a second agent, and they are all in the wrong place. `agent-skills` keeps one copy in a git repo you own and symlinks it into every agent's skills folder, on every machine.
+You collect [skills](https://agentskills.io) — `SKILL.md` folders — for Claude Code, Codex, Cursor, Gemini CLI and friends. Then you get a second laptop, or start using a second agent, and they are all in the wrong place. `skillnest` gathers them into one nest — a git repo you own — and links that nest into every agent's skills folder, on every machine. Push from one laptop, pull on the next.
 
 ```text
-                 ~/skills  (your git repo)
+                 ~/skills  (your nest: a git repo)  ⇄  GitHub  ⇄  your other machines
                      │
       ┌──────────────┼───────────────┬──────────────────┐
 ~/.claude/skills  ~/.agents/skills  ~/.cursor/skills  ~/.gemini/skills ...
@@ -15,40 +15,40 @@ You collect [skills](https://agentskills.io) — `SKILL.md` folders — for Clau
 - **Two-way sync.** `save` collects skills you installed or wrote on this machine and pushes them. `sync` pulls them on the others.
 - **Every agent at once.** 50+ agents built in; the ones installed on the machine are found automatically.
 - **Edit in place.** The agent's skill folder *is* the repo (a symlink), so editing a skill there is editing it in git.
-- **Never loses work.** Anything in the way is moved to `~/.agent-skills-backup/`, not deleted.
+- **Never loses work.** Anything in the way is moved to `~/.skillnest-backup/`, not deleted.
 - **Just bash + git.** No Node, no daemon. Works with the bash 3.2 that ships with macOS, and on Linux.
 
-How it differs from [`npx skills`](https://github.com/vercel-labs/skills): that tool *installs* skills from other people's repos. `agent-skills` *keeps your own collection in sync* across machines and agents. They work well together — install with `npx skills add …`, then `agent-skills save`.
+How it differs from [`npx skills`](https://github.com/vercel-labs/skills): that tool *installs* skills from other people's repos. `skillnest` *keeps your own collection in sync* across machines and agents. They work well together — install with `npx skills add …`, then `skillnest save`.
 
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tungg-it/agent-skills/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tungg-it/skillnest/main/install.sh | bash
 ```
 
-This clones the tool into `~/.local/share/agent-skills` and links `~/.local/bin/agent-skills`. Update later with `agent-skills self-update`.
+This clones the tool into `~/.local/share/skillnest` and links `~/.local/bin/skillnest`. Update later with `skillnest self-update`.
 
 ## Quick start
 
 **First machine** — gather the skills you already have into a repo:
 
 ```bash
-agent-skills init                        # creates ~/skills, imports, links, commits
+skillnest init                        # creates ~/skills, imports, links, commits
 gh repo create my-skills --private --source ~/skills --push
 ```
 
 **Every other machine:**
 
 ```bash
-agent-skills clone https://github.com/<you>/my-skills
+skillnest clone https://github.com/<you>/my-skills
 ```
 
 **Day to day:**
 
 ```bash
-agent-skills save "add tdd skill"        # new/edited skills → git
-agent-skills sync                        # git → this machine
-agent-skills status
+skillnest save "add tdd skill"        # new/edited skills → git
+skillnest sync                        # git → this machine
+skillnest status
 ```
 
 ## Commands
@@ -67,7 +67,7 @@ agent-skills status
 | `add <dir>...` | Put a skill folder into the repo, replacing the repo copy |
 | `remove <name>...` | Take a skill out of the repo (a backup is kept) |
 | `plugins` | Install the Claude Code plugins listed in `plugins.txt` |
-| `self-update` | Update agent-skills |
+| `self-update` | Update skillnest |
 
 ## Your skills repo
 
@@ -97,10 +97,10 @@ For every agent that is installed (its home folder exists), each `skills/<name>`
 When something already sits where a link should go:
 
 - the same content → replaced by the link;
-- different content → moved to `~/.agent-skills-backup/<time>/…`, then linked;
+- different content → moved to `~/.skillnest-backup/<time>/…`, then linked;
 - `save` imports real folders it finds that the repo doesn't have yet; if the repo already has a different copy, it warns and keeps the repo's (`add <dir>` takes the local one).
 
-Settings live in `~/.config/agent-skills/config` (`repo=…`, `agents=auto|id,id`). Environment overrides: `AGENT_SKILLS_REPO`, `AGENT_SKILLS_TARGETS` (space-separated folders), `AGENT_SKILLS_BACKUP`, `NO_COLOR`.
+Settings live in `~/.config/skillnest/config` (`repo=…`, `agents=auto|id,id`). Environment overrides: `SKILLNEST_REPO`, `SKILLNEST_TARGETS` (space-separated folders), `SKILLNEST_BACKUP`, `NO_COLOR`.
 
 ## Supported agents
 
@@ -165,7 +165,7 @@ Detection and folders come from [`agents.tsv`](agents.tsv). Missing an agent or 
 
 ```bash
 test/run.sh                          # end-to-end tests in a throwaway $HOME
-shellcheck -S warning bin/agent-skills install.sh test/run.sh
+shellcheck -S warning bin/skillnest install.sh test/run.sh
 ```
 
 To add an agent, append a line to `agents.tsv` (TAB-separated: id, skills folder, detect paths, name) and add it to the table above.

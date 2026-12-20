@@ -3,8 +3,8 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="$ROOT/bin/agent-skills"
-WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/agent-skills-test.XXXXXX")" && pwd -P)"
+BIN="$ROOT/bin/skillnest"
+WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/skillnest-test.XXXXXX")" && pwd -P)"
 trap 'rm -rf "$WORK"' EXIT
 
 PASS=0; FAIL=0
@@ -19,7 +19,7 @@ export NO_COLOR=1
 machine() { # machine <name>: fresh HOME with no claude CLI on PATH
   export HOME="$WORK/$1"
   mkdir -p "$HOME"
-  unset XDG_CONFIG_HOME CLAUDE_CONFIG_DIR CODEX_HOME AGENT_SKILLS_REPO AGENT_SKILLS_TARGETS
+  unset XDG_CONFIG_HOME CLAUDE_CONFIG_DIR CODEX_HOME SKILLNEST_REPO SKILLNEST_TARGETS
   export PATH="/usr/bin:/bin"
 }
 skill() { mkdir -p "$1"; printf -- '---\nname: %s\ndescription: test\n---\n%s\n' "$(basename "$1")" "${2:-body}" > "$1/SKILL.md"; }
@@ -53,7 +53,7 @@ rm ~/.cursor/skills/alpha; skill ~/.cursor/skills/alpha "local edit"
 as save
 check "warned about the difference" grep -q "alpha.*differs" "$WORK/out"
 check "repo copy kept"            bash -c "! grep -q 'local edit' '$R/alpha/SKILL.md'"
-check "local copy backed up"      bash -c "grep -rq 'local edit' ~/.agent-skills-backup"
+check "local copy backed up"      bash -c "grep -rq 'local edit' ~/.skillnest-backup"
 check "replaced by link"          is_link_to ~/.cursor/skills/alpha "$R/alpha"
 
 echo "add takes a local copy into the repo"
@@ -116,8 +116,8 @@ check "skills still in repo"      test -f "$R2/delta/SKILL.md"
 
 echo "helpful errors"
 machine m3
-as status; check "no repo → explains init/clone" grep -q "agent-skills init" "$WORK/out"
-as version; check "version prints"  grep -q "agent-skills " "$WORK/out"
+as status; check "no repo → explains init/clone" grep -q "skillnest init" "$WORK/out"
+as version; check "version prints"  grep -q "skillnest " "$WORK/out"
 
 echo
 echo "$PASS passed, $FAIL failed"

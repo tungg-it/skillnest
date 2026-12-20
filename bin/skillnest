@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# agent-skills — keep your agent skills in your own git repo and link them into
+# skillnest — one nest for all your agent skills: a git repo you own, linked into
 # every coding agent you use (Claude Code, Codex, Cursor, Gemini CLI, ...).
 # Runs on the macOS system bash (3.2) and Linux: no associative arrays, no mapfile.
 set -euo pipefail
 
-VERSION="0.1.0"
+VERSION="0.2.0"
 
 # ---------- paths ----------
 resolve() { # portable `readlink -f`
@@ -17,10 +17,10 @@ resolve() { # portable `readlink -f`
 }
 
 TOOL_DIR="$(cd "$(dirname "$(resolve "$0")")/.." && pwd)"
-REGISTRY="${AGENT_SKILLS_REGISTRY:-$TOOL_DIR/agents.tsv}"
+REGISTRY="${SKILLNEST_REGISTRY:-$TOOL_DIR/agents.tsv}"
 XDG="${XDG_CONFIG_HOME:-$HOME/.config}"
-CONFIG_FILE="${AGENT_SKILLS_CONFIG:-$XDG/agent-skills/config}"
-BACKUP_ROOT="${AGENT_SKILLS_BACKUP:-$HOME/.agent-skills-backup}"
+CONFIG_FILE="${SKILLNEST_CONFIG:-$XDG/skillnest/config}"
+BACKUP_ROOT="${SKILLNEST_BACKUP:-$HOME/.skillnest-backup}"
 DEFAULT_REPO_DIR="$HOME/skills"
 TS="$(date +%Y%m%d-%H%M%S)"
 
@@ -47,7 +47,7 @@ expand() {
   echo "$p"
 }
 
-# ---------- config (~/.config/agent-skills/config, key=value) ----------
+# ---------- config (~/.config/skillnest/config, key=value) ----------
 cfg_get() { [ -f "$CONFIG_FILE" ] && sed -n "s/^$1=//p" "$CONFIG_FILE" | tail -1 || true; }
 cfg_set() {
   mkdir -p "$(dirname "$CONFIG_FILE")"
@@ -56,15 +56,15 @@ cfg_set() {
   { [ -n "$tmp" ] && echo "$tmp"; echo "$1=$2"; } > "$CONFIG_FILE"
 }
 
-REPO="${AGENT_SKILLS_REPO:-$(cfg_get repo)}"
+REPO="${SKILLNEST_REPO:-$(cfg_get repo)}"
 [ -n "$REPO" ] && REPO="$(expand "$REPO")"
 SKILLS="${REPO:+$REPO/skills}"
 
 need_repo() {
   [ -n "$REPO" ] || die "no skills repo configured. Run one of:
-    agent-skills init [dir]          start a new repo from the skills on this machine
-    agent-skills clone <git-url>     use a repo you already pushed
-    agent-skills use <dir>           point at a local repo"
+    skillnest init [dir]          start a new repo from the skills on this machine
+    skillnest clone <git-url>     use a repo you already pushed
+    skillnest use <dir>           point at a local repo"
   [ -d "$SKILLS" ] || die "$REPO has no skills/ folder (is it a skills repo?)"
 }
 
@@ -99,10 +99,10 @@ EOF
   return 0
 }
 
-# unique target dirs, one per line (AGENT_SKILLS_TARGETS overrides, space-separated)
+# unique target dirs, one per line (SKILLNEST_TARGETS overrides, space-separated)
 targets() {
-  if [ -n "${AGENT_SKILLS_TARGETS:-}" ]; then
-    printf '%s\n' $AGENT_SKILLS_TARGETS
+  if [ -n "${SKILLNEST_TARGETS:-}" ]; then
+    printf '%s\n' $SKILLNEST_TARGETS
     return
   fi
   local on; on=" $(enabled_agents | tr '\n' ' ') "
@@ -168,7 +168,7 @@ cmd_link() {
   step "Linking skills"
   local t d name path tlist n
   tlist="$(targets)"
-  [ -n "$tlist" ] || { warn "no agents detected — see 'agent-skills agents'"; return 0; }
+  [ -n "$tlist" ] || { warn "no agents detected — see 'skillnest agents'"; return 0; }
   while read -r t; do
     mkdir -p "$t"
     for d in "$SKILLS"/*/; do
@@ -190,7 +190,7 @@ EOF
 $tlist
 EOF
   # agents that were turned off: take our links back out
-  if [ -z "${AGENT_SKILLS_TARGETS:-}" ]; then
+  if [ -z "${SKILLNEST_TARGETS:-}" ]; then
     all_registry_dirs | while read -r t; do
       grep -qxF "$t" <<<"$tlist" || unlink_repo_links "$t"
     done
@@ -203,7 +203,7 @@ cmd_unlink() {
   need_repo
   step "Removing links"
   all_registry_dirs | while read -r t; do unlink_repo_links "$t"; done
-  if [ -n "${AGENT_SKILLS_TARGETS:-}" ]; then targets | while read -r t; do unlink_repo_links "$t"; done; fi
+  if [ -n "${SKILLNEST_TARGETS:-}" ]; then targets | while read -r t; do unlink_repo_links "$t"; done; fi
   info "done — your skills are still in $SKILLS"
 }
 
@@ -214,7 +214,7 @@ import_dir() { # import_dir <path> [force]
   if [ -e "$SKILLS/$name" ]; then
     diff -rq "$src" "$SKILLS/$name" >/dev/null 2>&1 && return 0
     if [ -z "$force" ]; then
-      warn "$name: $src differs from the repo copy — keep the repo's with 'agent-skills link', or take this one with 'agent-skills add $src'"
+      warn "$name: $src differs from the repo copy — keep the repo's with 'skillnest link', or take this one with 'skillnest add $src'"
       return 0
     fi
     backup "$SKILLS/$name"
@@ -246,7 +246,7 @@ EOF
 
 cmd_add() {
   need_repo
-  [ $# -ge 1 ] || die "usage: agent-skills add <skill-folder>..."
+  [ $# -ge 1 ] || die "usage: skillnest add <skill-folder>..."
   local p
   for p in "$@"; do import_dir "$(cd "$(expand "$p")" && pwd)" force; done
   cmd_link
@@ -254,7 +254,7 @@ cmd_add() {
 
 cmd_remove() {
   need_repo
-  [ $# -ge 1 ] || die "usage: agent-skills remove <name>..."
+  [ $# -ge 1 ] || die "usage: skillnest remove <name>..."
   local n
   for n in "$@"; do [ -d "$SKILLS/$n" ] || die "no skill named $n"; backup "$SKILLS/$n"; done
   cmd_link
@@ -267,7 +267,7 @@ plugins_export() {
   [ -f "$ip" ] && [ -f "$km" ] || return 0
   command -v jq >/dev/null || { warn "jq not found, plugins.txt not updated"; return 0; }
   {
-    echo "# Claude Code plugins: <plugin>@<marketplace>  <marketplace source>   (written by 'agent-skills save')"
+    echo "# Claude Code plugins: <plugin>@<marketplace>  <marketplace source>   (written by 'skillnest save')"
     jq -r --slurpfile km "$km" '
       .plugins | to_entries[]
       | select(any(.value[]; .scope == "user"))
@@ -340,7 +340,7 @@ write_repo_skeleton() {
   local dir="$1"
   mkdir -p "$dir/skills"
   [ -f "$dir/ignore.txt" ] || cat > "$dir/ignore.txt" <<'EOF'
-# Folders in agent skill dirs that 'agent-skills save' never imports.
+# Folders in agent skill dirs that 'skillnest save' never imports.
 # Dot-folders (.trash, ...) are always skipped.
 synced          # Claude Code: skills synced by your claude.ai account
 EOF
@@ -352,19 +352,19 @@ EOF
   [ -f "$dir/README.md" ] || cat > "$dir/README.md" <<'EOF'
 # My agent skills
 
-Managed with [agent-skills](https://github.com/tungg-it/agent-skills).
+Managed with [skillnest](https://github.com/tungg-it/skillnest).
 
 ```bash
-agent-skills clone <this-repo-url>   # on a new machine
-agent-skills sync                    # pull + link
-agent-skills save "message"          # collect new skills, commit, push
+skillnest clone <this-repo-url>   # on a new machine
+skillnest sync                    # pull + link
+skillnest save "message"          # collect new skills, commit, push
 ```
 EOF
 }
 
 cmd_init() {
   local dir; dir="$(expand "${1:-$DEFAULT_REPO_DIR}")"
-  if [ -d "$dir/skills" ]; then die "$dir is already a skills repo — use: agent-skills use $dir"; fi
+  if [ -d "$dir/skills" ]; then die "$dir is already a skills repo — use: skillnest use $dir"; fi
   mkdir -p "$dir"; dir="$(cd "$dir" && pwd)"
   write_repo_skeleton "$dir"
   [ -d "$dir/.git" ] || git -C "$dir" init -q
@@ -375,7 +375,7 @@ cmd_init() {
 }
 
 cmd_clone() {
-  [ $# -ge 1 ] || die "usage: agent-skills clone <git-url> [dir]"
+  [ $# -ge 1 ] || die "usage: skillnest clone <git-url> [dir]"
   local dir; dir="$(expand "${2:-$DEFAULT_REPO_DIR}")"
   if [ -d "$dir/.git" ]; then warn "$dir already exists, using it"
   else git clone -q "$1" "$dir"; fi
@@ -388,26 +388,26 @@ cmd_clone() {
 }
 
 cmd_use() {
-  [ $# -ge 1 ] || die "usage: agent-skills use <dir>"
+  [ $# -ge 1 ] || die "usage: skillnest use <dir>"
   local dir; dir="$(cd "$(expand "$1")" && pwd)"
   [ -d "$dir/skills" ] || die "$dir has no skills/ folder"
   cfg_set repo "$dir"
-  info "using $dir — run 'agent-skills link' to link it"
+  info "using $dir — run 'skillnest link' to link it"
 }
 
 # ---------- agents command ----------
 cmd_agents() {
   case "${1:-}" in
     auto) cfg_set agents auto; info "agents: auto (every installed agent)"; return ;;
-    set)  shift; [ $# -ge 1 ] || die "usage: agent-skills agents set <id>[,<id>...]"
+    set)  shift; [ $# -ge 1 ] || die "usage: skillnest agents set <id>[,<id>...]"
           cfg_set agents "$(echo "$*" | tr ' ' ',')"; info "agents: $(cfg_get agents)"; return ;;
     "")   ;;
-    *)    die "usage: agent-skills agents [auto | set <id,...>]" ;;
+    *)    die "usage: skillnest agents [auto | set <id,...>]" ;;
   esac
   local mode on id dir det name mark
   mode="$(cfg_get agents)"; mode="${mode:-auto}"
   on=" $(enabled_agents | tr '\n' ' ') "
-  echo "${B}mode${N} $mode   ${D}(change: agent-skills agents auto | agents set claude-code,codex,...)${N}"
+  echo "${B}mode${N} $mode   ${D}(change: skillnest agents auto | agents set claude-code,codex,...)${N}"
   while IFS=$'\t' read -r id dir det name; do
     case "$on" in
       *" $id "*) mark="${G}●${N}" ;;
@@ -438,8 +438,8 @@ cmd_status() {
     done
     echo "${B}folder${N}   $t ${D}$(agents_for_dir "$t")${N}"
     if [ -z "$missing" ]; then echo "         ${G}all linked${N}"
-    else echo "         ${Y}not linked:${N}$missing  ${D}(agent-skills link)${N}"; fi
-    [ -z "$untracked" ] || echo "         ${Y}only on this machine:${N}$untracked  ${D}(agent-skills save)${N}"
+    else echo "         ${Y}not linked:${N}$missing  ${D}(skillnest link)${N}"; fi
+    [ -z "$untracked" ] || echo "         ${Y}only on this machine:${N}$untracked  ${D}(skillnest save)${N}"
   done <<EOF
 $(targets)
 EOF
@@ -455,12 +455,12 @@ EOF
 cmd_self_update() {
   [ -d "$TOOL_DIR/.git" ] || die "$TOOL_DIR is not a git checkout; reinstall with install.sh"
   git -C "$TOOL_DIR" pull --ff-only --quiet
-  info "agent-skills $(sed -n 's/^VERSION="\(.*\)"/\1/p' "$TOOL_DIR/bin/agent-skills")"
+  info "skillnest $(sed -n 's/^VERSION="\(.*\)"/\1/p' "$TOOL_DIR/bin/skillnest")"
 }
 
 usage() {
   cat <<EOF
-${B}agent-skills${N} $VERSION — your skills in your own git repo, linked into every coding agent
+${B}skillnest${N} $VERSION — one nest for your agent skills, shared via git to every machine and agent
 
 ${B}Start${N}
   init [dir]          new repo (default ~/skills) from the skills already on this machine
@@ -478,7 +478,7 @@ ${B}More${N}
   add <dir>...        put a skill folder into the repo (replaces the repo copy)
   remove <name>...    take a skill out of the repo (a backup is kept)
   plugins             install the Claude Code plugins in plugins.txt
-  self-update         update agent-skills itself
+  self-update         update skillnest itself
 
 Repo: ${REPO:-not set}   Config: $CONFIG_FILE   Backups: $BACKUP_ROOT
 EOF
@@ -500,7 +500,7 @@ case "$cmd" in
   remove|rm)          cmd_remove "$@" ;;
   plugins)            cmd_plugins ;;
   self-update)        cmd_self_update ;;
-  version|-v|--version) echo "agent-skills $VERSION" ;;
+  version|-v|--version) echo "skillnest $VERSION" ;;
   help|-h|--help)     usage ;;
   *)                  usage; exit 1 ;;
 esac
