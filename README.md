@@ -1,5 +1,7 @@
 # skillnest
 
+**English** · [Tiếng Việt](README.vi.md)
+
 **One nest for all your agent skills — kept in your own git repo, shared to every machine and every coding agent.**
 
 You collect [skills](https://agentskills.io) — `SKILL.md` folders — for Claude Code, Codex, Cursor, Gemini CLI and friends. Then you get a second laptop, or start using a second agent, and they are all in the wrong place. `skillnest` gathers them into one nest — a git repo you own — and links that nest into every agent's skills folder, on every machine. Push from one laptop, pull on the next.
