@@ -30,6 +30,13 @@ curl -fsSL https://raw.githubusercontent.com/tungg-it/skillnest/main/install.sh 
 
 Lệnh này clone công cụ vào `~/.local/share/skillnest` và tạo lệnh `~/.local/bin/skillnest`. Muốn cập nhật sau này thì chạy `skillnest self-update`.
 
+Hoặc cài bằng npm (macOS / Linux):
+
+```bash
+npm install -g skillnest       # rồi: skillnest init
+npx skillnest init             # hoặc chạy luôn không cần cài
+```
+
 ## Bắt đầu nhanh
 
 **Máy đầu tiên:** gom những skill bạn đang có thành một repo:

@@ -453,7 +453,14 @@ EOF
 }
 
 cmd_self_update() {
-  [ -d "$TOOL_DIR/.git" ] || die "$TOOL_DIR is not a git checkout; reinstall with install.sh"
+  case "$TOOL_DIR" in
+    */_npx/*)
+      info "running through npx — 'npx skillnest@latest' always gets the newest version"; return ;;
+    */node_modules/*)
+      npm install -g skillnest@latest --silent
+      info "skillnest $(sed -n 's/^VERSION="\(.*\)"/\1/p' "$TOOL_DIR/bin/skillnest")"; return ;;
+  esac
+  [ -d "$TOOL_DIR/.git" ] || die "$TOOL_DIR is not a git checkout; reinstall with install.sh or npm"
   git -C "$TOOL_DIR" pull --ff-only --quiet
   info "skillnest $(sed -n 's/^VERSION="\(.*\)"/\1/p' "$TOOL_DIR/bin/skillnest")"
 }

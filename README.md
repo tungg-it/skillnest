@@ -30,6 +30,13 @@ curl -fsSL https://raw.githubusercontent.com/tungg-it/skillnest/main/install.sh 
 
 This clones the tool into `~/.local/share/skillnest` and links `~/.local/bin/skillnest`. Update later with `skillnest self-update`.
 
+Or with npm (macOS / Linux):
+
+```bash
+npm install -g skillnest       # then: skillnest init
+npx skillnest init             # or run it without installing
+```
+
 ## Quick start
 
 **First machine** — gather the skills you already have into a repo:
